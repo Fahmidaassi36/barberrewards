@@ -48,3 +48,17 @@ export async function logout() {
   await s.auth.signOut()
   redirect('/login')
 }
+
+export async function addEmployee(f: FormData) {
+  const { s, shopId } = await currentShop()
+  const { error } = await s.rpc('add_employee', { p_shop: shopId, p_email: String(f.get('email') ?? '') })
+  revalidatePath('/shop/employees')
+  redirect('/shop/employees?' + (error ? 'e=' + encodeURIComponent(error.message) : 'ok=1'))
+}
+
+export async function toggleEmployee(f: FormData) {
+  const { s, shopId } = await currentShop()
+  await s.rpc('set_employee_active', { p_shop: shopId, p_user: String(f.get('user')), p_active: f.get('active') === '1' })
+  revalidatePath('/shop/employees')
+  redirect('/shop/employees')
+}
